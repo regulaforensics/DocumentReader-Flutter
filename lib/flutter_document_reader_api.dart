@@ -409,6 +409,11 @@ class DocumentReader {
     _bridge.invokeMethod("startNewSession", []);
   }
 
+  /// Removes the last processed page of the current document.
+  void clearLastPage() {
+    _bridge.invokeMethod("clearLastPage", []);
+  }
+
   /// Used for multiple frames processing which are captured from the camera.
   ///
   /// [config] - scanning configuration.

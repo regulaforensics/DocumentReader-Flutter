@@ -133,6 +133,7 @@ class FlutterDocumentReaderApiPluginTest {
             "fonts",
             "contentModes",
             "theme",
+            "globalFontFamily",
         )
     }
 
