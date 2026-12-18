@@ -307,6 +307,7 @@ fun setCustomization(customization: ParamsCustomization, opts: JSONObject) = opt
         "status" -> editor.setStatus(v as String)
         "resultStatus" -> editor.setResultStatus(v as String)
         "multipageButtonText" -> editor.setMultipageButtonText(v as String)
+        "globalFontFamily" -> editor.setGlobalFontFamily(typefaceFromJSON(JSONObject().put("name", v as String)).first)
         "cameraFrameDefaultColor" -> editor.setCameraFrameDefaultColor(v.toColor())
         "cameraFrameActiveColor" -> editor.setCameraFrameActiveColor(v.toColor())
         "statusTextColor" -> editor.setStatusTextColor(v.toColor())

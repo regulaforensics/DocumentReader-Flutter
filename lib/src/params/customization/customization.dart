@@ -137,6 +137,18 @@ class Customization {
     _set({"multipageButtonText": val});
   }
 
+  /// Font family used by SDK UI elements when a more specific font is not configured.
+  ///
+  /// Set to nil to use the system font family. Default: nil.
+  ///
+  /// Beware that Android and iOS have diffrent font names.
+  String? get globalFontFamily => _globalFontFamily;
+  String? _globalFontFamily;
+  set globalFontFamily(String? val) {
+    _globalFontFamily = val;
+    _set({"globalFontFamily": val});
+  }
+
   /// Allows you to set a color for the camera frame when a document is out
   /// of the camera frame or is not detected.
   ///
@@ -811,6 +823,7 @@ class Customization {
     result.status = jsonObject["status"];
     result.resultStatus = jsonObject["resultStatus"];
     result.multipageButtonText = jsonObject["multipageButtonText"];
+    result.globalFontFamily = jsonObject["globalFontFamily"];
 
     result.cameraFrameDefaultColor = _intToColor(jsonObject["cameraFrameDefaultColor"]);
     result.cameraFrameActiveColor = _intToColor(jsonObject["cameraFrameActiveColor"]);
@@ -946,6 +959,7 @@ class Customization {
         "status": status,
         "resultStatus": resultStatus,
         "multipageButtonText": multipageButtonText,
+        "globalFontFamily": globalFontFamily,
         "cameraFrameDefaultColor": _intFromColor(cameraFrameDefaultColor),
         "cameraFrameActiveColor": _intFromColor(cameraFrameActiveColor),
         "statusTextColor": _intFromColor(statusTextColor),

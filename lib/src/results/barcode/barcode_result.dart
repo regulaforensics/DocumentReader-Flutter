@@ -10,7 +10,7 @@ class BarcodeResult {
     if (jsonObject == null) return null;
     var result = BarcodeResult();
 
-    for (var item in jsonObject["fields"]) {
+    for (var item in jsonObject["fields"] ?? []) {
       result._fields.addSafe(BarcodeField.fromJson(item));
     }
 

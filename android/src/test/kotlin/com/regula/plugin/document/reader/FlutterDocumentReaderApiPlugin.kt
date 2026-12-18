@@ -114,7 +114,7 @@ class FlutterDocumentReaderApiPluginTest {
     fun dtcDataGroup() = compare("dtcDataGroup", ::dtcDataGroupFromJSON, ::generateDTCDataGroup)
 
     @Test
-    fun rfidScenario() = compare("rfidScenario", ::rfidScenarioFromJSON, ::generateRfidScenario)
+    fun rfidScenario() = compare("rfidScenario", ::rfidScenarioFromJSON, ::generateRfidScenario, "nfcPollingOptions")
 
     // params
 
@@ -133,6 +133,7 @@ class FlutterDocumentReaderApiPluginTest {
             "fonts",
             "contentModes",
             "theme",
+            "globalFontFamily",
         )
     }
 

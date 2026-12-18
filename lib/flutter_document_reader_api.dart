@@ -409,6 +409,11 @@ class DocumentReader {
     _bridge.invokeMethod("startNewSession", []);
   }
 
+  /// Removes the last processed page of the current document.
+  void clearLastPage() {
+    _bridge.invokeMethod("clearLastPage", []);
+  }
+
   /// Used for multiple frames processing which are captured from the camera.
   ///
   /// [config] - scanning configuration.
@@ -577,8 +582,8 @@ class DocumentReader {
     DeviceEngagement? engagement,
   }) async {
     var function = "startRetrieveData";
-    if (withoutUI == MDLDeviceRetrieval.NFC) function = "engageDeviceNFC";
-    if (withoutUI == MDLDeviceRetrieval.BLE) function = "engageDeviceBLE";
+    if (withoutUI == MDLDeviceRetrieval.NFC) function = "retrieveDataNFC";
+    if (withoutUI == MDLDeviceRetrieval.BLE) function = "retrieveDataBLE";
 
     var jsonObject = json.decode(await _bridge.invokeMethod(function, [retrieval.toJson(), engagement?.toJson()]));
     return (

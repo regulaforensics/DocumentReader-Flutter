@@ -100,6 +100,7 @@ fun methodCall(method: String, callback: (Any?) -> Unit): Any = when (method) {
     "addPKDCertificates" -> addPKDCertificates(args(0))
     "clearPKDCertificates" -> clearPKDCertificates()
     "startNewSession" -> startNewSession()
+    "clearLastPage" -> clearLastPage()
     "connectBluetoothDevice" -> connectBluetoothDevice(args(0), callback)
     "btDeviceRequestFlashing" -> btDeviceRequestFlashing()
     "btDeviceRequestFlashingFullIR" -> btDeviceRequestFlashingFullIR()
@@ -139,7 +140,7 @@ fun methodCall(method: String, callback: (Any?) -> Unit): Any = when (method) {
     "finalizePackage" -> finalizePackage(callback)
     "finalizePackageWithFinalizeConfig" -> finalizePackageWithFinalizeConfig(callback, args(0))
     "endBackendTransaction" -> endBackendTransaction()
-    "getTranslation" -> getTranslation(callback, args(0), args(1))
+    "getTranslation" -> getTranslation(callback, args(0), (args[1] as Number).toLong().toInt())
     else -> Unit
 }
 
@@ -307,6 +308,8 @@ fun addPKDCertificates(certificates: JSONArray) = Instance().addPKDCertificates(
 fun clearPKDCertificates() = Instance().clearPKDCertificates()
 
 fun startNewSession() = Instance().startNewSession()
+
+fun clearLastPage() = Instance().clearLastPage()
 
 fun startReadMDl(type: Int, dataRetrieval: JSONObject, callback: Callback) {
     stopBackgroundRFID()
@@ -510,7 +513,7 @@ fun encryptedContainers(
     raw: String
 ) = callback(fromRawResults(raw).encryptedContainers)
 
-fun getTranslation(callback: Callback, className: String, value: Int) = when (className) {
+fun getTranslation(callback: Callback, className: String, value: Int) = if (value == -1) callback("Unknown") else when (className) {
     "RFIDErrorCodes" -> callback(eRFID_ErrorCodes.getTranslation(context, value))
     "LDSParsingErrorCodes" -> callback(eLDS_ParsingErrorCodes.getTranslation(context, value))
     "LDSParsingNotificationCodes" -> callback(eLDS_ParsingNotificationCodes.getTranslation(context, value))

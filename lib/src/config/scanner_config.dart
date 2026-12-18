@@ -26,6 +26,12 @@ class ScannerConfig {
   /// Android only.
   int? cameraId;
 
+  /// Android only.
+  int? cameraRotationAngle;
+
+  /// Android only.
+  bool? usbCameraMirrorPreview;
+
   ScannerConfig(Scenario scenario, OnlineProcessingConfig onlineProcessingConfig)
       : _scenario = scenario,
         _onlineProcessingConfig = onlineProcessingConfig;
@@ -51,6 +57,8 @@ class ScannerConfig {
     result.livePortrait = _bytesFromBase64(jsonObject["livePortrait"]);
     result.extPortrait = _bytesFromBase64(jsonObject["extPortrait"]);
     result.cameraId = jsonObject["cameraId"];
+    result.cameraRotationAngle = jsonObject["cameraRotationAngle"];
+    result.usbCameraMirrorPreview = jsonObject["usbCameraMirrorPreview"];
 
     return result;
   }
@@ -62,5 +70,7 @@ class ScannerConfig {
         "livePortrait": _bytesToBase64(livePortrait),
         "extPortrait": _bytesToBase64(extPortrait),
         "cameraId": cameraId,
+        "cameraRotationAngle": cameraRotationAngle,
+        "usbCameraMirrorPreview": usbCameraMirrorPreview,
       }.clearNulls();
 }

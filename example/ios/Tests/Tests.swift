@@ -1,478 +1,640 @@
 import XCTest
 import DocumentReader
-import flutter_document_reader_api
+@testable import flutter_document_reader_api
+
+// DocumentReaderCore crashes in a static C++ destructor when XCTest calls exit() after the run:
+// _exit() ends the process without running static destructors.
+private class ExitObserver: NSObject, XCTestObservation {
+    func testBundleDidFinish(_ testBundle: Bundle) { _exit(0) }
+}
 
 class Tests: XCTestCase {
+    override class func setUp() {
+        XCTestObservationCenter.shared.addTestObserver(ExitObserver())
+    }
+
     // config
     
     func test_imageInputData() {
-        compare(name: "imageInputData", fromJson: RGLWJSONConstructor.imageInput, generate: RGLWJSONConstructor.generate)
+        compare("imageInputData", DocReader.ImageInput.decode, DocReader.ImageInput.encode)
     }
-    
+
+    func test_base64Inputs() {
+        XCTAssertEqual(Data.decode("dataAAAA"), Data(base64Encoded: "dataAAAA"))
+        XCTAssertEqual(Data.decode("data:image/png;base64,AQ=="), Data([1]))
+        XCTAssertNil(Data.decode("data:image/png;base64"))
+        XCTAssertNil(UIImage.decode("!"))
+    }
+
     func test_initConfig() {
-        compare(name: "initConfig", fromJson: RGLWJSONConstructor.config, generate: RGLWJSONConstructor.generate,
-                omit: ["blackList",
-                       "customDb",
-                       "useBleDevice"])
+        compare("initConfig", DocReader.Config.decode, DocReader.Config.encode, omit: [
+            "blackList",
+            "customDb",
+            "useBleDevice",
+        ])
     }
     
     func test_onlineProcessingConfig() {
-        compare(name: "onlineProcessingConfig", fromJson: RGLWJSONConstructor.onlineProcessingConfig, generate: RGLWJSONConstructor.generate,
-                omit: ["requestHeaders",
-                       "processParams.sessionLogFolder",
-                       "processParams.checkCaptureProcessIntegrity",
-                       "processParams.uvTorchEnabled"])
+        compare("onlineProcessingConfig", DocReader.OnlineProcessingConfig.decode, DocReader.OnlineProcessingConfig.encode, omit: [
+            "requestHeaders",
+            "processParams.sessionLogFolder",
+            "processParams.uvTorchEnabled",
+        ])
     }
     
     func test_recognizeConfig() {
-        compare(name: "recognizeConfig", fromJson: RGLWJSONConstructor.recognizeConfig, generate: RGLWJSONConstructor.generate,
-                omit: ["onlineProcessingConfig.processParams.sessionLogFolder",
-                       "onlineProcessingConfig.processParams.checkCaptureProcessIntegrity",
-                       "onlineProcessingConfig.processParams.uvTorchEnabled"])
+        compare("recognizeConfig", DocReader.RecognizeConfig.decode, DocReader.RecognizeConfig.encode, omit: [
+            "onlineProcessingConfig.processParams.sessionLogFolder",
+            "onlineProcessingConfig.processParams.uvTorchEnabled",
+        ])
     }
     
     func test_recognizeConfig2() {
-        compare(name: "recognizeConfig2", fromJson: RGLWJSONConstructor.recognizeConfig, generate: RGLWJSONConstructor.generate,
-                omit: ["onlineProcessingConfig.processParams.sessionLogFolder",
-                       "onlineProcessingConfig.processParams.uvTorchEnabled",
-                       "onlineProcessingConfig.processParams.checkCaptureProcessIntegrity",
-                       "onlineProcessingConfig.requestHeaders"])
+        compare("recognizeConfig2", DocReader.RecognizeConfig.decode, DocReader.RecognizeConfig.encode, omit: [
+            "onlineProcessingConfig.processParams.sessionLogFolder",
+            "onlineProcessingConfig.processParams.uvTorchEnabled",
+            "onlineProcessingConfig.requestHeaders",
+        ])
     }
     
     func test_recognizeConfig3() {
-        compare(name: "recognizeConfig3", fromJson: RGLWJSONConstructor.recognizeConfig, generate: RGLWJSONConstructor.generate,
-                omit: ["onlineProcessingConfig.processParams.sessionLogFolder",
-                       "onlineProcessingConfig.processParams.uvTorchEnabled",
-                       "onlineProcessingConfig.processParams.checkCaptureProcessIntegrity",
-                       "onlineProcessingConfig.requestHeaders"])
+        compare("recognizeConfig3", DocReader.RecognizeConfig.decode, DocReader.RecognizeConfig.encode, omit: [
+            "onlineProcessingConfig.processParams.sessionLogFolder",
+            "onlineProcessingConfig.processParams.uvTorchEnabled",
+            "onlineProcessingConfig.requestHeaders",
+        ])
     }
     
     func test_scannerConfig() {
-        compare(name: "scannerConfig", fromJson: RGLWJSONConstructor.scannerConfig, generate: RGLWJSONConstructor.generate,
-                omit: ["cameraId",
-                       "onlineProcessingConfig.processParams.sessionLogFolder",
-                       "onlineProcessingConfig.processParams.uvTorchEnabled",
-                       "onlineProcessingConfig.processParams.checkCaptureProcessIntegrity",
-                       "onlineProcessingConfig.requestHeaders"])
+        compare("scannerConfig", DocReader.ScannerConfig.decode, DocReader.ScannerConfig.encode, omit: [
+            "cameraId",
+            "cameraRotationAngle",
+            "usbCameraMirrorPreview",
+            "onlineProcessingConfig.processParams.sessionLogFolder",
+            "onlineProcessingConfig.processParams.uvTorchEnabled",
+            "onlineProcessingConfig.requestHeaders",
+        ])
     }
     
     func test_finalizeConfig() {
-        compare(name: "finalizeConfig", fromJson: RGLWJSONConstructor.finalizeConfig, generate: RGLWJSONConstructor.generate)
+        compare("finalizeConfig", DocReader.FinalizeConfig.decode, DocReader.FinalizeConfig.encode)
     }
     
     // params.process_params
     
     func test_faceApiSearchParams() {
-        compare(name: "faceApiSearchParams", fromJson: RGLWJSONConstructor.faceAPISearchParams, generate: RGLWJSONConstructor.generate)
+        compare("faceApiSearchParams", RGLFaceAPISearchParams.decode, RGLFaceAPISearchParams.encode)
     }
     
     func test_faceApiParams() {
-        compare(name: "faceApiParams", fromJson: RGLWJSONConstructor.faceAPIParams, generate: RGLWJSONConstructor.generate)
+        compare("faceApiParams", FaceAPIParams.decode, FaceAPIParams.encode)
     }
     
     func test_livenessParams() {
-        compare(name: "livenessParams", fromJson: RGLWJSONConstructor.livenessParams, generate: RGLWJSONConstructor.generate)
+        compare("livenessParams", LivenessParams.decode, LivenessParams.encode)
     }
     
     func test_authenticityPropertiesParams() {
-        compare(name: "authenticityPropertiesParams", fromJson: RGLWJSONConstructor.authenticityPropertiesParams, generate: RGLWJSONConstructor.generate)
+        compare("propertiesParams", AuthenticityPropertiesParams.decode, AuthenticityPropertiesParams.encode)
     }
     
     func test_authenticityParams() {
-        compare(name: "authenticityParams", fromJson: RGLWJSONConstructor.authenticityParams, generate: RGLWJSONConstructor.generate)
+        compare("authenticityParams", AuthenticityParams.decode, AuthenticityParams.encode)
     }
     
     func test_glaresCheckParams() {
-        compare(name: "glaresCheckParams", fromJson: RGLWJSONConstructor.glaresCheckParams, generate: RGLWJSONConstructor.generate)
+        compare("glaresCheckParams", ImageQA.GlaresCheckParams.decode, ImageQA.GlaresCheckParams.encode)
     }
     
     func test_occlusionCheckParams() {
-        compare(name: "occlusionCheckParams", fromJson: RGLWJSONConstructor.occlusionCheckParams, generate: RGLWJSONConstructor.generate)
+        compare("occlusionCheckParams", ImageQA.OcclusionCheckParams.decode, ImageQA.OcclusionCheckParams.encode)
     }
     
     func test_imageQA() {
-        compare(name: "imageQA", fromJson: RGLWJSONConstructor.imageQA, generate: RGLWJSONConstructor.generate)
+        compare("imageQA", ImageQA.decode, ImageQA.encode)
     }
     
     func test_rfidParams() {
-        compare(name: "rfidParams", fromJson: RGLWJSONConstructor.rfidParams, generate: RGLWJSONConstructor.generate)
+        compare("rfidParams", RFIDParams.decode, RFIDParams.encode)
     }
     
     func test_backendProcessingConfig() {
-        compare(name: "backendProcessingConfig", fromJson: RGLWJSONConstructor.backendProcessingConfig, generate: RGLWJSONConstructor.generate)
+        compare("backendProcessingConfig", RGLBackendProcessingConfig.decode, RGLBackendProcessingConfig.encode)
     }
     
     func test_bsi() {
-        compare(name: "bsi", fromJson: RGLWJSONConstructor.bsi, generate: RGLWJSONConstructor.generate)
+        compare("bsi", DocReader.Bsi.decode, DocReader.Bsi.encode)
     }
     
     func test_processParams() {
-        compare(name: "processParams", fromJson: RGLWJSONConstructor.processParams, generate: RGLWJSONConstructor.generate,
-                omit: ["sessionLogFolder",
-                       "uvTorchEnabled",
-                       "checkCaptureProcessIntegrity",])
+        compare("processParams", ProcessParams.decode, ProcessParams.encode, omit: [
+            "sessionLogFolder",
+            "uvTorchEnabled",
+        ])
     }
     
     // params.rfid_scenario
     
     func test_eDLDataGroups() {
-        compare(name: "eDLDataGroups", fromJson: RGLWJSONConstructor.eDLDataGroups, generate: RGLWJSONConstructor.generateEDLDataGroups)
+        compare("eDLDataGroups", eDLDataGroup.decode, eDLDataGroup.encode)
     }
     
     func test_ePassportDataGroups() {
-        compare(name: "ePassportDataGroups", fromJson: RGLWJSONConstructor.ePassportDataGroups, generate: RGLWJSONConstructor.generateEPassportDataGroups)
+        compare("ePassportDataGroups", ePassportDataGroup.decode, ePassportDataGroup.encode)
     }
     
     func test_eIDDataGroups() {
-        compare(name: "eIDDataGroups", fromJson: RGLWJSONConstructor.eIDDataGroups, generate: RGLWJSONConstructor.generateEIDDataGroups)
+        compare("eIDDataGroups", eIDDataGroup.decode, eIDDataGroup.encode)
     }
     
     func test_dtcDataGroup() {
-        compare(name: "dtcDataGroup", fromJson: RGLWJSONConstructor.dtcDataGroup, generate: RGLWJSONConstructor.generateRGLDTCDataGroup)
+        compare("dtcDataGroup", DTCDataGroup.decode, DTCDataGroup.encode)
     }
     
     func test_rfidScenario() {
-        compare(name: "rfidScenario", fromJson: RGLWJSONConstructor.rfidScenario, generate: RGLWJSONConstructor.generate)
+        compare("rfidScenario", RFIDScenario.decode, RFIDScenario.encode)
     }
     
     // params
     
     func test_customization() {
-        compare(name: "customization", fromJson: RGLWJSONConstructor.customization, generate: RGLWJSONConstructor.generate,
-                omit: ["helpAnimationImageMatrix",
-                       "multipageAnimationFrontImageMatrix",
-                       "multipageAnimationBackImageMatrix",
-                       "livenessAnimationImageMatrix",
-                       "borderBackgroundImageMatrix",
-                       "statusTextFont.style",
-                       "resultStatusTextFont.style",
-                       "multipageButtonTextFont.style",
-                       "colors.rfidEnableNfcButtonBackground",
-                       "colors.rfidEnableNfcButtonText",
-                       "colors.rfidEnableNfcDescriptionText",
-                       "colors.rfidEnableNfcTitleText",
-                       "colors.mdlEnableNfcTitleText",
-                       "colors.mdlEnableNfcDescriptionText",
-                       "colors.mdlEnableNfcButtonText",
-                       "colors.mdlEnableNfcButtonBackground",
-                       "fonts.rfidProcessingScreenHintLabel.style",
-                       "fonts.rfidProcessingScreenProgressLabel.style",
-                       "fonts.rfidProcessingScreenResultLabel.style",
-                       "fonts.mdlProcessingScreenHintLabel.style",
-                       "fonts.mdlProcessingScreenProgressLabel.style",
-                       "fonts.mdlProcessingScreenResultLabel.style",
-                       "fonts.rfidEnableNfcTitleText",
-                       "fonts.rfidEnableNfcDescriptionText",
-                       "fonts.rfidEnableNfcButtonText",
-                       "fonts.mdlEnableNfcTitleText",
-                       "fonts.mdlEnableNfcDescriptionText",
-                       "fonts.mdlEnableNfcButtonText",
-                       "images.rfidEnableNfcImage",
-                       "images.rfidDisableNfcImage",
-                       "images.mdlEnableNfcImage",
-                       "images.mdlDisableNfcImage",
-                       "matrices",
-                      ])
+        compare("customization", Customization.decode, Customization.encode, omit: [
+            "helpAnimationImageMatrix",
+            "multipageAnimationFrontImageMatrix",
+            "multipageAnimationBackImageMatrix",
+            "livenessAnimationImageMatrix",
+            "borderBackgroundImageMatrix",
+            "statusTextFont.style",
+            "resultStatusTextFont.style",
+            "multipageButtonTextFont.style",
+            "colors.rfidEnableNfcButtonBackground",
+            "colors.rfidEnableNfcButtonText",
+            "colors.rfidEnableNfcDescriptionText",
+            "colors.rfidEnableNfcTitleText",
+            "colors.mdlEnableNfcTitleText",
+            "colors.mdlEnableNfcDescriptionText",
+            "colors.mdlEnableNfcButtonText",
+            "colors.mdlEnableNfcButtonBackground",
+            "fonts.rfidProcessingScreenHintLabel.style",
+            "fonts.rfidProcessingScreenProgressLabel.style",
+            "fonts.rfidProcessingScreenResultLabel.style",
+            "fonts.mdlProcessingScreenHintLabel.style",
+            "fonts.mdlProcessingScreenProgressLabel.style",
+            "fonts.mdlProcessingScreenResultLabel.style",
+            "fonts.rfidEnableNfcTitleText",
+            "fonts.rfidEnableNfcDescriptionText",
+            "fonts.rfidEnableNfcButtonText",
+            "fonts.mdlEnableNfcTitleText",
+            "fonts.mdlEnableNfcDescriptionText",
+            "fonts.mdlEnableNfcButtonText",
+            "images.rfidEnableNfcImage",
+            "images.rfidDisableNfcImage",
+            "images.mdlEnableNfcImage",
+            "images.mdlDisableNfcImage",
+            "matrices",
+        ])
     }
     
     func test_functionality() {
-        compare(name: "functionality", fromJson: RGLWJSONConstructor.functionality, generate: RGLWJSONConstructor.generate,
-                omit: ["useAuthenticator",
-                       "pictureOnBoundsReady",
-                       "isCameraTorchCheckDisabled",
-                       "rfidTimeout",
-                       "exposure",
-                       "videoRecordingSizeDownscaleFactor",
-                       "excludedCamera2Models",
-                       "cameraSize",
-                       "hideStatusBar",
-                       "cameraMode"])
+        compare("functionality", Functionality.decode, Functionality.encode, omit: [
+            "useAuthenticator",
+            "pictureOnBoundsReady",
+            "isCameraTorchCheckDisabled",
+            "rfidTimeout",
+            "exposure",
+            "videoRecordingSizeDownscaleFactor",
+            "excludedCamera2Models",
+            "cameraSize",
+            "hideStatusBar",
+            "cameraMode",
+        ])
     }
     
     // info
     
     func test_documentsDatabase() {
-        compare(name: "documentsDatabase", fromJson: RGLWJSONConstructor.docReaderDocumentsDatabase, generate: RGLWJSONConstructor.generate)
+        compare("documentsDatabase", DocReaderDocumentsDatabase.decode, DocReaderDocumentsDatabase.encode)
     }
     
     func test_docReaderScenario() {
-        compare(name: "docReaderScenario", fromJson: RGLWJSONConstructor.scenario, generate: RGLWJSONConstructor.generate)
+        compare("docReaderScenario", Scenario.decode, Scenario.encode)
     }
     
     func test_docReaderException() {
-        compare(name: "docReaderException", fromJson: RGLWJSONConstructor.error, generate: RGLWJSONConstructor.generateError)
+        compare("docReaderException", NSError.decode, NSError.encode)
     }
     
     // results.authenticity
     
     func test_authenticityElement() {
-        compare(name: "authenticityElement", fromJson: RGLWJSONConstructor.authenticityElement, generate: RGLWJSONConstructor.generate)
+        compare("authenticityElement", AuthenticityElement.decode, AuthenticityElement.encode)
     }
     
     func test_authenticityCheck() {
-        compare(name: "authenticityCheck", fromJson: RGLWJSONConstructor.authenticityCheck, generate: RGLWJSONConstructor.generate)
+        compare("authenticityCheck", AuthenticityCheck.decode, AuthenticityCheck.encode)
     }
     
     func test_authenticityResult() {
-        compare(name: "authenticityResult", fromJson: RGLWJSONConstructor.documentReaderAuthenticityResult, generate: RGLWJSONConstructor.generate)
+        compare("authenticityResult", DocumentReaderAuthenticityResult.decode, DocumentReaderAuthenticityResult.encode)
     }
     
     // results.barcode
     
     func test_pdf417Info() {
-        compare(name: "pdf417Info", fromJson: RGLWJSONConstructor.pdf417Info, generate: RGLWJSONConstructor.generate)
+        compare("pdf417Info", PDF417Info.decode, PDF417Info.encode)
     }
     
     func test_barcodeField() {
-        compare(name: "barcodeField", fromJson: RGLWJSONConstructor.documentReaderBarcodeField, generate: RGLWJSONConstructor.generate)
+        compare("barcodeField", DocumentReaderBarcodeField.decode, DocumentReaderBarcodeField.encode)
     }
     
     func test_barcodeResult() {
-        compare(name: "barcodeResult", fromJson: RGLWJSONConstructor.documentReaderBarcodeResult, generate: RGLWJSONConstructor.generate)
+        compare("barcodeResult", DocumentReaderBarcodeResult.decode, DocumentReaderBarcodeResult.encode)
     }
     
     // results.image_quality
     
     func test_imageQuality() {
-        compare(name: "imageQuality", fromJson: RGLWJSONConstructor.imageQuality, generate: RGLWJSONConstructor.generate)
+        compare("imageQuality", ImageQuality.decode, ImageQuality.encode)
     }
     
     func test_imageQualityGroup() {
-        compare(name: "imageQualityGroup", fromJson: RGLWJSONConstructor.imageQualityGroup, generate: RGLWJSONConstructor.generate)
+        compare("imageQualityGroup", ImageQualityGroup.decode, ImageQualityGroup.encode)
     }
     
     // results.rfid
     
     func test_accessControlProcedureType() {
-        compare(name: "accessControlProcedureType", fromJson: RGLWJSONConstructor.accessControlProcedureType, generate: RGLWJSONConstructor.generate)
+        compare("accessControlProcedureType", AccessControlProcedureType.decode, AccessControlProcedureType.encode)
     }
     
     func test_fileData() {
-        compare(name: "fileData", fromJson: RGLWJSONConstructor.fileData, generate: RGLWJSONConstructor.generate)
+        compare("fileData", FileData.decode, FileData.encode)
     }
     
     func test_certificateData() {
-        compare(name: "certificateData", fromJson: RGLWJSONConstructor.certificateData, generate: RGLWJSONConstructor.generate)
+        compare("certificateData", CertificateData.decode, CertificateData.encode)
     }
     
     func test_securityObjectCertificates() {
-        compare(name: "securityObjectCertificates", fromJson: RGLWJSONConstructor.securityObjectCertificates, generate: RGLWJSONConstructor.generate)
+        compare("securityObjectCertificates", SecurityObjectCertificates.decode, SecurityObjectCertificates.encode)
     }
     
     func test_file() {
-        compare(name: "file", fromJson: RGLWJSONConstructor.file, generate: RGLWJSONConstructor.generate)
+        compare("file", File.decode, File.encode)
     }
     
     func test_application() {
-        compare(name: "application", fromJson: RGLWJSONConstructor.application, generate: RGLWJSONConstructor.generate)
+        compare("application", Application.decode, Application.encode)
     }
     
     func test_rfidValue() {
-        compare(name: "rfidValue", fromJson: RGLWJSONConstructor.rfidValue, generate: RGLWJSONConstructor.generate)
+        compare("rfidValue", RFIDValue.decode, RFIDValue.encode)
     }
     
     func test_attribute() {
-        compare(name: "attribute", fromJson: RGLWJSONConstructor.attribute, generate: RGLWJSONConstructor.generate)
+        compare("attribute", Attribute.decode, Attribute.encode)
     }
     
     func test_authority() {
-        compare(name: "authority", fromJson: RGLWJSONConstructor.authority, generate: RGLWJSONConstructor.generate)
+        compare("authority", Authority.decode, Authority.encode)
     }
     
     func test_cardProperties() {
-        compare(name: "cardProperties", fromJson: RGLWJSONConstructor.cardProperties, generate: RGLWJSONConstructor.generate)
+        compare("cardProperties", CardProperties.decode, CardProperties.encode)
     }
     
     func test_extension() {
-        compare(name: "extension", fromJson: RGLWJSONConstructor.extension, generate: RGLWJSONConstructor.generate)
+        compare("extension", Extension.decode, Extension.encode)
     }
     
     func test_rfidValidity() {
-        compare(name: "rfidValidity", fromJson: RGLWJSONConstructor.validity, generate: RGLWJSONConstructor.generate)
+        compare("rfidValidity", Validity.decode, Validity.encode)
     }
     
     func test_certificateChain() {
-        compare(name: "certificateChain", fromJson: RGLWJSONConstructor.certificateChain, generate: RGLWJSONConstructor.generate)
+        compare("certificateChain", CertificateChain.decode, CertificateChain.encode)
     }
     
     func test_dataField() {
-        compare(name: "dataField", fromJson: RGLWJSONConstructor.dataField, generate: RGLWJSONConstructor.generate)
+        compare("dataField", DataField.decode, DataField.encode)
     }
     
     func test_signerInfo() {
-        compare(name: "signerInfo", fromJson: RGLWJSONConstructor.signerInfo, generate: RGLWJSONConstructor.generate)
+        compare("signerInfo", SignerInfo.decode, SignerInfo.encode)
     }
     
     func test_securityObject() {
-        compare(name: "securityObject", fromJson: RGLWJSONConstructor.securityObject, generate: RGLWJSONConstructor.generate)
+        compare("securityObject", SecurityObject.decode, SecurityObject.encode)
     }
     
     func test_rfidSessionData() {
-        compare(name: "rfidSessionData", fromJson: RGLWJSONConstructor.rfidSessionData, generate: RGLWJSONConstructor.generate)
+        compare("rfidSessionData", RFIDSessionData.decode, RFIDSessionData.encode)
     }
     
     func test_bytesData() {
-        compare(name: "sytesData", fromJson: RGLWJSONConstructor.bytesData, generate: RGLWJSONConstructor.generate)
+        compare("bytesData", BytesData.decode, BytesData.encode)
     }
     
     func test_vdsncData() {
-        compare(name: "vdsncData", fromJson: RGLWJSONConstructor.vdsncData, generate: RGLWJSONConstructor.generate)
+        compare("vdsncData", VDSNCData.decode, VDSNCData.encode)
     }
     
     func test_docFeature() {
-        compare(name: "docFeature", fromJson: RGLWJSONConstructor.docFeature, generate: RGLWJSONConstructor.generate)
+        compare("docFeature", RGLDocFeature.decode, RGLDocFeature.encode)
     }
     
     func test_vdsData() {
-        compare(name: "vdsData", fromJson: RGLWJSONConstructor.vdsData, generate: RGLWJSONConstructor.generate)
+        compare("vdsData", VDSData.decode, VDSData.encode)
     }
     
     // results.status
     
     func test_opticalStatus() {
-        compare(name: "opticalStatus", fromJson: RGLWJSONConstructor.opticalStatus, generate: RGLWJSONConstructor.generate)
+        compare("opticalStatus", OpticalStatus.decode, OpticalStatus.encode)
     }
     
     func test_rfidStatus() {
-        compare(name: "rfidStatus", fromJson: RGLWJSONConstructor.rfidSessionDataStatus, generate: RGLWJSONConstructor.generate)
+        compare("rfidStatus", RFIDSessionDataStatus.decode, RFIDSessionDataStatus.encode)
     }
     
     func test_ageStatus() {
-        compare(name: "ageStatus", fromJson: RGLWJSONConstructor.detailsAge, generate: RGLWJSONConstructor.generate)
+        compare("ageStatus", DetailsAge.decode, DetailsAge.encode)
     }
     
     func test_resultsStatus() {
-        compare(name: "resultsStatus", fromJson: RGLWJSONConstructor.documentReaderResultsStatus, generate: RGLWJSONConstructor.generate,
-                omit: ["captureProcessIntegrity"])
+        compare("resultsStatus", DocumentReaderResults.Status.decode, DocumentReaderResults.Status.encode)
     }
     
     // results.visual_results
     
     func test_rect() {
-        do{
-            var rect = try readJSONFile(forName: "rect")
-            XCTAssertEqual(rect as NSDictionary?, RGLWJSONConstructor.generate(RGLWJSONConstructor.rect(fromJson: rect))! as NSDictionary?)
-            rect = try readJSONFile(forName: "rectNullable")
-            XCTAssertEqual(rect as NSDictionary?, RGLWJSONConstructor.generate(RGLWJSONConstructor.rect(fromJson: rect))! as NSDictionary?)
-        }catch{}
+        compare("rect", CGRect.decode, CGRect.encode)
     }
     
-    func test_Comparison() {
-        compare(name: "comparison", fromJson: RGLWJSONConstructor.documentReaderComparison, generate: RGLWJSONConstructor.generate)
+    func test_comparison() {
+        compare("comparison", DocumentReaderComparison.decode, DocumentReaderComparison.encode)
     }
     
     func test_GraphicField() {
-        compare(name: "graphicField", fromJson: RGLWJSONConstructor.documentReaderGraphicField, generate: RGLWJSONConstructor.generate)
+        compare("graphicField", DocumentReaderGraphicField.decode, DocumentReaderGraphicField.encode)
     }
     
     func test_GraphicResult() {
-        compare(name: "graphicResult", fromJson: RGLWJSONConstructor.documentReaderGraphicResult, generate: RGLWJSONConstructor.generate)
+        compare("graphicResult", DocumentReaderGraphicResult.decode, DocumentReaderGraphicResult.encode)
     }
     
     func test_rfidOrigin() {
-        compare(name: "rfidOrigin", fromJson: RGLWJSONConstructor.documentReaderRfidOrigin, generate: RGLWJSONConstructor.generate)
+        compare("rfidOrigin", DocumentReaderRfidOrigin.decode, DocumentReaderRfidOrigin.encode)
     }
     
     func test_symbol() {
-        compare(name: "symbol", fromJson: RGLWJSONConstructor.documentReaderSymbol, generate: RGLWJSONConstructor.generate)
+        compare("symbol", DocumentReaderSymbol.decode, DocumentReaderSymbol.encode)
     }
     
     func test_validity() {
-        compare(name: "validity", fromJson: RGLWJSONConstructor.documentReaderValidity, generate: RGLWJSONConstructor.generate)
+        compare("validity", DocumentReaderValidity.decode, DocumentReaderValidity.encode)
     }
     
     func test_value() {
-        compare(name: "value", fromJson: RGLWJSONConstructor.documentReaderValue, generate: RGLWJSONConstructor.generate)
+        compare("value", DocumentReaderValue.decode, DocumentReaderValue.encode)
     }
     
     func test_textField() {
-        compare(name: "textField", fromJson: RGLWJSONConstructor.documentReaderTextField, generate: RGLWJSONConstructor.generate)
+        compare("textField", DocumentReaderTextField.decode, DocumentReaderTextField.encode)
     }
     
     func test_textSource() {
-        compare(name: "textSource", fromJson: RGLWJSONConstructor.documentReaderTextSource, generate: RGLWJSONConstructor.generate)
+        compare("textSource", DocumentReaderTextSource.decode, DocumentReaderTextSource.encode)
     }
     
     func test_textResult() {
-        compare(name: "textResult", fromJson: RGLWJSONConstructor.documentReaderTextResult, generate: RGLWJSONConstructor.generate)
+        compare("textResult", DocumentReaderTextResult.decode, DocumentReaderTextResult.encode)
     }
     
     // results
     
     func test_documentType() {
-        compare(name: "documentType", fromJson: RGLWJSONConstructor.documentReaderDocumentType, generate: RGLWJSONConstructor.generate)
+        compare("documentType", DocumentReaderDocumentType.decode, DocumentReaderDocumentType.encode)
     }
     
     func test_coordinate() {
-        do{
-            var coordinate = try readJSONFile(forName: "coordinate")
-            XCTAssertEqual(coordinate as NSDictionary?, RGLWJSONConstructor.generate(RGLWJSONConstructor.point(fromJson: coordinate))! as NSDictionary?)
-            coordinate = try readJSONFile(forName: "coordinateNullable")
-            XCTAssertEqual(coordinate as NSDictionary?, RGLWJSONConstructor.generate(RGLWJSONConstructor.point(fromJson: coordinate))! as NSDictionary?)
-        } catch {}
+        compare("coordinate", CGPoint.decode, CGPoint.encode)
     }
     
     func test_position() {
-        compare(name: "position", fromJson: RGLWJSONConstructor.position, generate: RGLWJSONConstructor.generate)
+        compare("position", Position.decode, Position.encode)
     }
     
     func test_transactionInfo() {
-        compare(name: "transactionInfo", fromJson: RGLWJSONConstructor.transactionInfo, generate: RGLWJSONConstructor.generate)
+        compare("transactionInfo", RGLTransactionInfo.decode, RGLTransactionInfo.encode)
     }
     
+    func test_emptyGraphicFieldImage() {
+        let raw = #"{"ContainerList":{"List":[{"result_type":37,"Images":{"fieldList":[{"fieldType":201,"valueList":[{"containerType":6,"value":""}]}]}}]}}"#
+        let field = DocumentReaderResults(rawJSON: raw).graphicResult.fields.first
+        XCTAssertNotNil(field)
+        XCTAssertNil(field?.encode()["value"] as? String)
+    }
+
     func test_results() {
-        compare(name: "results", fromJson: RGLWJSONConstructor.documentReaderResults, generate: RGLWJSONConstructor.generate,
-                omit: ["status.captureProcessIntegrity"]);
+        compare("results", DocumentReaderResults.decode, DocumentReaderResults.encode)
     }
     
     // rfid
     
     func test_paAttribute() {
-        compare(name: "paAttribute", fromJson: RGLWJSONConstructor.paAttribute, generate: RGLWJSONConstructor.generate)
+        compare("paAttribute", PAAttribute.decode, PAAttribute.encode)
     }
     
     func test_paResourcesIssuer() {
-//        compare(name: "paResourcesIssuer", fromJson: RGLWJSONConstructor.paResourcesIssuer, generate: RGLWJSONConstructor.generate)
+        compare("paResourcesIssuer", PAResourcesIssuer.decode, PAResourcesIssuer.encode)
     }
     
     func test_pkdCertificate() {
-        compare(name: "pkdCertificate", fromJson: RGLWJSONConstructor.pkdCertificate, generate: RGLWJSONConstructor.generate)
+        compare("pkdCertificate", PKDCertificate.decode, PKDCertificate.encode)
     }
     
     func test_taChallenge() {
-        compare(name: "taChallenge", fromJson: RGLWJSONConstructor.taChallenge, generate: RGLWJSONConstructor.generate)
+        compare("taChallenge", TAChallenge.decode, TAChallenge.encode)
     }
     
     func test_TccParams() {
-        compare(name: "tccParams", fromJson: RGLWJSONConstructor.tccParams, generate: RGLWJSONConstructor.generate)
+        compare("tccParams", TCCParams.decode, TCCParams.encode)
     }
-    
+
     func test_paceProtocol() {
-        compare(name: "paceProtocol", fromJson: RGLWJSONConstructor.paceProtocol, generate: RGLWJSONConstructor.generatePaceProtocol)
+        compare("paceProtocol", RGLRFIDAccessControlPACE.decode, RGLRFIDAccessControlPACE.encode)
     }
     
     func test_caProtocol() {
-        compare(name: "caProtocol", fromJson: RGLWJSONConstructor.caProtocol, generate: RGLWJSONConstructor.generateCaProtocol)
+        compare("caProtocol", RGLRFIDAccessControlCA.decode, RGLRFIDAccessControlCA.encode)
     }
     
     // mdl
     
     func test_deviceRetrievalMethod() {
-        compare(name: "deviceRetrievalMethod", fromJson: RGLWJSONConstructor.deviceRetrievalMethod, generate: RGLWJSONConstructor.generate)
+        compare("deviceRetrievalMethod", DocReader.DeviceRetrievalMethod.decode, DocReader.DeviceRetrievalMethod.encode)
     }
     func test_deviceEngagement() {
-        compare(name: "deviceEngagement", fromJson: RGLWJSONConstructor.deviceEngagement, generate: RGLWJSONConstructor.generate)
+        compare("deviceEngagement", DocReader.DeviceEngagement.decode, DocReader.DeviceEngagement.encode)
     }
     func test_nameSpaceMDL() {
-        compare(name: "nameSpaceMDL", fromJson: RGLWJSONConstructor.nameSpaceMDL, generate: RGLWJSONConstructor.generate)
+        compare("nameSpaceMDL", DocReader.NameSpaceMDL.decode, DocReader.NameSpaceMDL.encode)
     }
     func test_documentRequestMDL() {
-        compare(name: "documentRequestMDL", fromJson: RGLWJSONConstructor.documentRequestMDL, generate: RGLWJSONConstructor.generate)
+        compare("documentRequestMDL", DocReader.DocumentRequestMDL.decode, DocReader.DocumentRequestMDL.encode)
     }
     func test_documentRequest18013MDL() {
-        compare(name: "documentRequest18013MDL", fromJson: RGLWJSONConstructor.documentRequest18013MDL, generate: RGLWJSONConstructor.generate)
+        compare("documentRequest18013MDL", DocReader.DocumentRequest18013MDL.decode2, DocReader.DocumentRequest18013MDL.encode2)
     }
     func test_dataRetrieval() {
-        compare(name: "dataRetrieval", fromJson: RGLWJSONConstructor.dataRetrieval, generate: RGLWJSONConstructor.generate)
+        compare("dataRetrieval", DocReader.DataRetrieval.decode, DocReader.DataRetrieval.encode)
+    }
+
+    // bridge
+
+    func test_nullBridgeArguments() {
+        let previousArgs = args
+        defer { args = previousArgs }
+        args = [NSNull(), [NSNull(), true], ["a": NSNull(), "b": 7], ["nested": ["a": NSNull()]], "null"]
+
+        XCTAssertNil(argsNullable(0) as String?)
+        XCTAssertEqual(args(1) as [Bool?], [nil, true])
+        let map: [String: Any] = args(2)
+        XCTAssertTrue(map["a"] is NSNull)
+        XCTAssertEqual(map["b"] as? Int, 7)
+        let nested: [String: [String: Any]] = args(3)
+        XCTAssertTrue(nested["nested"]?["a"] is NSNull)
+        XCTAssertEqual(argsNullable(4) as String?, "null")
+    }
+
+    func test_partialConfigurationUpdates() {
+        let params = ProcessParams()
+        params.update(["imageQA": ["dpiThreshold": 123], "authenticityParams": ["livenessParams": ["checkOVI": true]]])
+        params.update(["imageQA": ["focusCheck": true], "authenticityParams": ["livenessParams": ["checkMLI": true]]])
+        XCTAssertEqual(params.imageQA.dpiThreshold, 123)
+        XCTAssertEqual(params.imageQA.focusCheck, true)
+        XCTAssertEqual(params.authenticityParams?.livenessParams?.checkOVI, true)
+        XCTAssertEqual(params.authenticityParams?.livenessParams?.checkMLI, true)
+
+        let rfid = RFIDScenario()
+        rfid.update(["ePassportDataGroups": ["DG15": false]])
+        rfid.update(["ePassportDataGroups": ["DG16": false]])
+        XCTAssertFalse(rfid.ePassportDataGroups.dG15)
+        XCTAssertFalse(rfid.ePassportDataGroups.dG16)
+
+        params.update(["logLevel": "DEBUG"])
+        XCTAssertEqual(params.encode()["logLevel"] as? String, "DEBUG")
+    }
+
+    func test_onlineProcessingHeaders() {
+        let first = DocReader.OnlineProcessingConfig.decode(["mode": 0, "requestHeaders": ["X-Test": "first"]])!
+        let second = DocReader.OnlineProcessingConfig.decode(["mode": 0, "requestHeaders": ["X-Test": "second"]])!
+        let request = URLRequest(url: URL(string: "https://example.com")!)
+        XCTAssertEqual(first.requestInterceptingDelegate?.interceptorPrepare(request)?.value(forHTTPHeaderField: "X-Test"), "first")
+        XCTAssertEqual(second.requestInterceptingDelegate?.interceptorPrepare(request)?.value(forHTTPHeaderField: "X-Test"), "second")
+    }
+
+    func test_rfidCallbacks() throws {
+        let delegate = IDocReaderRFIDDelegate()
+        let selectors = [
+            "onRequestPACertificatesWithSerial:issuer:callback:",
+            "onRequestTACertificatesWithKey:callback:",
+            "onRequestTASignatureWithChallenge:callback:",
+            "onRequestAAChallenge:callback:",
+            "onRequestPACEProtocolWithOptions:callback:",
+            "onRequestCAProtocolWithOptions:callback:",
+            "didChipConnected",
+            "didReceivedError:",
+        ]
+        for selector in selectors { XCTAssertTrue(delegate.responds(to: NSSelectorFromString(selector)), selector) }
+        rfidReaderRequest = [:]
+        var count = 0
+        delegate.onRequestPACertificates(withSerial: Data(), issuer: PAResourcesIssuer.decode(try readJSONFile("paResourcesIssuer"))!) { XCTAssertNil($0); count += 1 }
+        delegate.onRequestTACertificates(withKey: "key") { XCTAssertNil($0); count += 1 }
+        delegate.onRequestTASignature(with: TAChallenge.decode(try readJSONFile("taChallenge"))!) { XCTAssertNil($0); count += 1 }
+        delegate.onRequestAAChallenge(challenge: "challenge") { XCTAssertNil($0); count += 1 }
+        delegate.onRequestPACEProtocol(options: []) { XCTAssertNil($0); count += 1 }
+        delegate.onRequestCAProtocol(options: []) { XCTAssertNil($0); count += 1 }
+        XCTAssertEqual(count, 6)
+
+        rfidReaderRequest = ["taCertificates": true]
+        defer { rfidReaderRequest = [:]; taCertificateCompletion = nil; args = [] }
+        delegate.onRequestTACertificates(withKey: "key") { XCTAssertEqual($0?.count, 1); count += 1 }
+        args = [[try readJSONFile("pkdCertificate")]]
+        methodCall("provideTACertificates") { _ in }
+        XCTAssertEqual(count, 7)
+    }
+
+    func test_nullableRFIDArguments() {
+        let status = docReader.rfidSessionStatus
+        defer { docReader.rfidSessionStatus = status; paCertificateCompletion = nil; taCertificateCompletion = nil; args = [] }
+        args = [NSNull()]
+        methodCall("setRfidSessionStatus") { _ in }
+        XCTAssertNil(docReader.rfidSessionStatus)
+        var count = 0
+        paCertificateCompletion = { XCTAssertNil($0); count += 1 }
+        taCertificateCompletion = { XCTAssertNil($0); count += 1 }
+        methodCall("providePACertificates") { _ in }
+        methodCall("provideTACertificates") { _ in }
+        XCTAssertEqual(count, 2)
+    }
+
+    func test_numberEncoding() {
+        let functionality = Functionality()
+        functionality.videoSessionPreset = nil
+        XCTAssertNil(functionality.encode()["videoSessionPreset"] as? Int)
+        functionality.update(["zoomFactor": NSNumber(value: 1.123456789)])
+        XCTAssertEqual(functionality.zoomFactor, CGFloat(1.123456789))
+        XCTAssertEqual(functionality.encode()["zoomFactor"] as? CGFloat, CGFloat(1.123456789))
+        XCTAssertEqual(CGPoint(x: 1.123456789, y: 2).encode()["x"] as? CGFloat, CGFloat(1.123456789))
+    }
+
+    func test_unknownTranslations() {
+        defer { args = [] }
+        for type in ["RFIDDataFileType", "LDSParsingErrorCodes", "LDSParsingNotificationCodes", "ImageQualityCheckType", "VisualFieldType", "LCID", "RFIDErrorCodes"] {
+            args = [type, -1]
+            var count = 0
+            methodCall("getTranslation") { XCTAssertEqual($0 as? String, "Unknown"); count += 1 }
+            XCTAssertEqual(count, 1)
+        }
+    }
+
+    func test_originalTextValue() {
+        let raw = #"{"ContainerList":{"List":[{"result_type":36,"Text":{"fieldList":[{"fieldType":1,"lcid":10011,"value":"normalized","valueList":[{"containerType":3,"value":"normalized","originalValue":"original"}]}]}}]}}"#
+        defer { args = [] }
+        for original in [false, true] {
+            args = [raw, 1, 3, original]
+            methodCall("textFieldValueByTypeSourceOriginal") { XCTAssertEqual($0 as? String, original ? "original" : "normalized") }
+            args = [raw, 1, 10011, 3, original]
+            methodCall("textFieldValueByTypeLcidSourceOriginal") { XCTAssertEqual($0 as? String, original ? "original" : "normalized") }
+        }
+    }
+
+    func test_fontWithoutSize() {
+        XCTAssertEqual(UIFont.decode(["name": "Helvetica"]), UIFont(name: "Helvetica", size: 0))
+    }
+
+    func test_grayscaleColors() {
+        XCTAssertEqual(UIColor.white.encode(), 0xFFFFFFFF)
+        XCTAssertEqual(UIColor.black.encode(), 0xFF000000)
+        XCTAssertEqual(UIColor(white: 0, alpha: 0.6).encode(), 0x99000000)
+    }
+
+    func test_removeNulls() {
+        let input: [Any] = [NSNull(), ["value": 1, "missing": NSNull()], NSNull(), [NSNull(), 2], NSNull()]
+        XCTAssertEqual(removeNulls(input) as NSArray, [["value": 1], [2]] as NSArray)
+    }
+
+    func test_sendable() throws {
+        let value: Any? = ["missing": nil, "explicitNull": NSNull(), "nested": ["missing": nil, "value": 1] as [String: Any?], "score": Double.nan, "items": [nil, 1]] as [String: Any?]
+        let encoded = value.toSendable() as! String
+        let decoded = try JSONSerialization.jsonObject(with: Data(encoded.utf8)) as! [String: Any]
+        XCTAssertNil(decoded["missing"])
+        XCTAssertTrue(decoded["explicitNull"] is NSNull)
+        XCTAssertEqual(decoded["nested"] as? NSDictionary, ["value": 1])
+        XCTAssertEqual(decoded["score"] as? Int, -1)
+        XCTAssertTrue((decoded["items"] as! [Any])[0] is NSNull)
     }
 }

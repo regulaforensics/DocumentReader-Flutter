@@ -280,6 +280,7 @@ var customization = {
   "status": "test1",
   "resultStatus": "test2",
   "multipageButtonText": "test3",
+  "globalFontFamily": font1["name"],
   "cameraFrameDefaultColor": 0xff000000,
   "cameraFrameActiveColor": 0xff000001,
   "statusTextColor": 0xff000002,
@@ -492,6 +493,7 @@ var rfidScenario = {
   "independentSODStatus": false,
   "readUser": true,
   "readingBuffer": -1,
+  "nfcPollingOptions": [1, 8],
   "onlineTAToSignDataType": 3,
   "defaultReadingBufferSize": 2,
   "signManagementAction": 3,
@@ -568,6 +570,8 @@ var scannerConfig = {
   "livePortrait": img1,
   "extPortrait": img2,
   "cameraId": 1,
+  "cameraRotationAngle": 90,
+  "usbCameraMirrorPreview": true,
 };
 var finalizeConfig = {
   "rawImages": true,

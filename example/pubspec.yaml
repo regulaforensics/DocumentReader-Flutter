@@ -8,14 +8,15 @@ environment:
   flutter: '>=3.47.0'
 
 dependencies:
+  material_ui: ^1.11.0
   path_provider: ^2.1.6
   image_picker: ^1.2.3
   flutter:
     sdk: flutter
   flutter_document_reader_api:
     path: ../
-  flutter_document_reader_core_fullauthrfid: 9.10.3702
-  flutter_document_reader_btdevice:  9.10.301
+  flutter_document_reader_core_fullauthrfid: 9.12.4032-beta
+  flutter_document_reader_btdevice:  9.10.209-beta
 
 dev_dependencies:
   flutter_test:

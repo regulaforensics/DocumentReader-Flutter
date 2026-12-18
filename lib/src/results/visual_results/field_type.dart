@@ -1339,7 +1339,7 @@ enum FieldType {
   DL_CLASSCODE_LC_TO(491),
 
   /// DL class code LC valid notes.
-  DLC_LASSCODE_LC_NOTES(492),
+  DL_CLASSCODE_LC_NOTES(492),
 
   /// Bank card number.
   BANKCARDNUMBER(493),
@@ -1956,7 +1956,7 @@ enum FieldType {
   final int value;
 
   Future<String> getTranslation() async {
-    return await _bridge.invokeMethod("getTranslation", [runtimeType.toString(), value]);
+    return await _bridge.invokeMethod("getTranslation", ["VisualFieldType", value]);
   }
 
   static FieldType? getByValue(int? i) {

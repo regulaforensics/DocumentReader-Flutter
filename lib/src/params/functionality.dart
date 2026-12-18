@@ -561,7 +561,10 @@ enum CameraMode {
 
   CAMERA1(1),
 
-  CAMERA2(2);
+  CAMERA2(2),
+
+  /// External USB Camera API.
+  CAMERA_EXTERNAL_USB(3);
 
   const CameraMode(this.value);
   final int value;

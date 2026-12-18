@@ -22,6 +22,8 @@ import io.flutter.plugin.common.EventChannel.StreamHandler
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
+import org.json.JSONArray
+import org.json.JSONObject
 
 const val channelID = "flutter_document_reader_api"
 val eventSinks = mutableMapOf<String, EventSink?>()
@@ -42,8 +44,8 @@ fun sendEvent(id: String, data: Any? = "") {
 
 inline fun <reified T> argsNullable(index: Int) = when (val v = args[index]) {
     null -> null
-    is Map<*, *> -> v.toJson() as T
-    is List<*> -> v.toJson() as T
+    is Map<*, *> -> JSONObject(v) as T
+    is List<*> -> JSONArray(v) as T
     else -> v as T
 }
 
