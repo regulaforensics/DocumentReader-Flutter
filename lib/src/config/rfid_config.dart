@@ -111,30 +111,30 @@ typedef TaCertificateCompletion = void Function(String? keyCAR, PKDCertificateRe
 
 /// Provided to a user for passing PKDCertificates
 /// to the native part of DocumentReader.
-typedef PKDCertificateRequest = Future<void> Function(List<PKDCertificate>? certificates);
+typedef PKDCertificateRequest = void Function(List<PKDCertificate>? certificates);
 
 /// Callback for receiving RFID request data.
 typedef TaSignatureCompletion = void Function(TAChallenge? challenge, TASignatureRequest request);
 
 /// Provided to a user for passing TASignature
 /// to the native part of DocumentReader.
-typedef TASignatureRequest = Future<void> Function(ByteData? signature);
+typedef TASignatureRequest = void Function(ByteData? signature);
 
 /// Callback for receiving RFID request data.
 typedef AAChallengeCompletion = void Function(String? challenge, AAChallengeRequest request);
 
 /// Provided to a user for passing AAChallenge
 /// to the native part of DocumentReader.
-typedef AAChallengeRequest = Future<void> Function(String? challenge);
+typedef AAChallengeRequest = void Function(String? challenge);
 
 /// Callback for receiving RFID request data.
 typedef PACEProtocolCompletion = void Function(List<PACEProtocol> protocols, PACEProtocolRequest request);
 
 /// Provided to a user for choosing PACEProtocol.
-typedef PACEProtocolRequest = Future<void> Function(PACEProtocol protocol);
+typedef PACEProtocolRequest = void Function(PACEProtocol protocol);
 
 /// Callback for receiving RFID request data.
 typedef CAProtocolCompletion = void Function(List<CAProtocol> protocols, CAProtocolRequest request);
 
 /// Provided to a user for choosing CAProtocol.
-typedef CAProtocolRequest = Future<void> Function(CAProtocol protocol);
+typedef CAProtocolRequest = void Function(CAProtocol protocol);

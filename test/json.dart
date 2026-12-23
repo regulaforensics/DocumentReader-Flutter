@@ -493,6 +493,7 @@ var rfidScenario = {
   "independentSODStatus": false,
   "readUser": true,
   "readingBuffer": -1,
+  "nfcPollingOptions": [1, 8],
   "onlineTAToSignDataType": 3,
   "defaultReadingBufferSize": 2,
   "signManagementAction": 3,
@@ -569,6 +570,8 @@ var scannerConfig = {
   "livePortrait": img1,
   "extPortrait": img2,
   "cameraId": 1,
+  "cameraRotationAngle": 90,
+  "usbCameraMirrorPreview": true,
 };
 var finalizeConfig = {
   "rawImages": true,

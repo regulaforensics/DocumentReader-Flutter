@@ -89,8 +89,8 @@ void _setPaCertificateCompletion(PaCertificateCompletion? completion) {
     var serialNumber = _bytesFromBase64(jsonObject["serialNumber"])!;
     var issuer = PAResourcesIssuer.fromJson(jsonObject["issuer"]);
 
-    _paCertificateCompletion?.call(serialNumber, issuer, (certificates) async {
-      await _bridge.invokeMethod("providePACertificates", [certificates?.map((e) => e.toJson()).toList()]);
+    _paCertificateCompletion?.call(serialNumber, issuer, (certificates) {
+      _bridge.invokeMethod("providePACertificates", [certificates?.map((e) => e.toJson()).toList()]);
     });
   });
 }
@@ -99,8 +99,8 @@ TaCertificateCompletion? _taCertificateCompletion;
 void _setTaCertificateCompletion(TaCertificateCompletion? completion) {
   _taCertificateCompletion = completion;
   _eventChannel('ta_certificate_completion', (msg) {
-    _taCertificateCompletion?.call(msg, (certificates) async {
-      await _bridge.invokeMethod("provideTACertificates", [certificates?.map((e) => e.toJson()).toList()]);
+    _taCertificateCompletion?.call(msg, (certificates) {
+      _bridge.invokeMethod("provideTACertificates", [certificates?.map((e) => e.toJson()).toList()]);
     });
   });
 }
@@ -111,8 +111,8 @@ void _setTaSignatureCompletion(TaSignatureCompletion? completion) {
   _eventChannel('ta_signature_completion', (msg) {
     _taSignatureCompletion?.call(
       TAChallenge.fromJson(json.decode(msg)),
-      (signature) async {
-        await _bridge.invokeMethod("provideTASignature", [_dataToBase64(signature)]);
+      (signature) {
+        _bridge.invokeMethod("provideTASignature", [_dataToBase64(signature)]);
       },
     );
   });
@@ -122,8 +122,8 @@ AAChallengeCompletion? _aaChallengeCompletion;
 void _setAAChallengeCompletion(AAChallengeCompletion? completion) {
   _aaChallengeCompletion = completion;
   _eventChannel('aaChallengeCompletionEvent', (msg) {
-    _aaChallengeCompletion?.call(msg, (challenge) async {
-      await _bridge.invokeMethod("provideAAChallenge", [challenge]);
+    _aaChallengeCompletion?.call(msg, (challenge) {
+      _bridge.invokeMethod("provideAAChallenge", [challenge]);
     });
   });
 }
@@ -132,8 +132,9 @@ PACEProtocolCompletion? _paceProtocolCompletion;
 void _setPACEProtocolCompletion(PACEProtocolCompletion? completion) {
   _paceProtocolCompletion = completion;
   _eventChannel('paceProtocolCompletionEvent', (msg) {
-    _paceProtocolCompletion?.call((msg as List).map((item) => PACEProtocol.fromJson(item)!).toList(), (protocol) async {
-      await _bridge.invokeMethod("selectPACEProtocol", [protocol.toJson()]);
+    var protocols = (json.decode(msg) as List).map((item) => PACEProtocol.fromJson(item)!).toList();
+    _paceProtocolCompletion?.call(protocols, (protocol) {
+      _bridge.invokeMethod("selectPACEProtocol", [protocol.toJson()]);
     });
   });
 }
@@ -142,8 +143,9 @@ CAProtocolCompletion? _caProtocolCompletion;
 void _setCAProtocolCompletion(CAProtocolCompletion? completion) {
   _caProtocolCompletion = completion;
   _eventChannel('caProtocolCompletionEvent', (msg) {
-    _caProtocolCompletion?.call((msg as List).map((item) => CAProtocol.fromJson(item)!).toList(), (protocol) async {
-      await _bridge.invokeMethod("selectCAProtocol", [protocol.toJson()]);
+    var protocols = (json.decode(msg) as List).map((item) => CAProtocol.fromJson(item)!).toList();
+    _caProtocolCompletion?.call(protocols, (protocol) {
+      _bridge.invokeMethod("selectCAProtocol", [protocol.toJson()]);
     });
   });
 }

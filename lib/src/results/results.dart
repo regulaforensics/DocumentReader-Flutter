@@ -187,7 +187,7 @@ class Results {
     Lights light,
   ) async {
     String? result = await _bridge.invokeMethod(
-      "graphicFieldByTypeSourcePageIndex",
+      "graphicFieldByTypeSourcePageIndexLight",
       [rawResult, fieldType.value, source.value, pageIndex, light.value],
     );
     if (result == null) return null;

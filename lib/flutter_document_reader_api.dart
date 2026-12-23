@@ -582,8 +582,8 @@ class DocumentReader {
     DeviceEngagement? engagement,
   }) async {
     var function = "startRetrieveData";
-    if (withoutUI == MDLDeviceRetrieval.NFC) function = "engageDeviceNFC";
-    if (withoutUI == MDLDeviceRetrieval.BLE) function = "engageDeviceBLE";
+    if (withoutUI == MDLDeviceRetrieval.NFC) function = "retrieveDataNFC";
+    if (withoutUI == MDLDeviceRetrieval.BLE) function = "retrieveDataBLE";
 
     var jsonObject = json.decode(await _bridge.invokeMethod(function, [retrieval.toJson(), engagement?.toJson()]));
     return (

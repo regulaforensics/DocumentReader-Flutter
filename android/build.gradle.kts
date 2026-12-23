@@ -57,7 +57,7 @@ extensions.configure<KotlinAndroidProjectExtension> {
 }
 
 dependencies {
-    implementation("com.regula.documentreader:api:9.11.13937") {
+    implementation("com.regula.documentreader:api:9.12.14039") {
         isTransitive = true
     }
 

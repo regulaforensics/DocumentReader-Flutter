@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_document_reader_api_example/extra/bt_device.dart';
 import 'package:flutter_document_reader_api_example/extra/rfid_custom_ui.dart';
 import 'package:image_picker/image_picker.dart';
@@ -17,6 +17,7 @@ Future<void> init() async {
   if (!await initialize()) return;
   setScenarios(documentReader.availableScenarios);
   setCanRfid(await documentReader.isRFIDAvailableForUse());
+  documentReader.rfidScenario.nfcPollingOptions = [NFCPollingOption.ISO14443, NFCPollingOption.PACE];
   setStatus("Ready");
 }
 

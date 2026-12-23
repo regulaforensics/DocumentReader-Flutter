@@ -286,6 +286,18 @@ class RFIDScenario {
     _set({"readingBuffer": val?.value});
   }
 
+  /// Polling options for a native NFC session.
+  ///
+  /// Default: `[NFCPollingOption.ISO14443]`.
+  ///
+  /// iOS only.
+  List<NFCPollingOption>? get nfcPollingOptions => _nfcPollingOptions;
+  List<NFCPollingOption>? _nfcPollingOptions;
+  set nfcPollingOptions(List<NFCPollingOption>? val) {
+    _nfcPollingOptions = val;
+    _set({"nfcPollingOptions": val?.map((e) => e.value).toList()});
+  }
+
   int? get onlineTAToSignDataType => _onlineTAToSignDataType;
   int? _onlineTAToSignDataType;
   set onlineTAToSignDataType(int? val) {
@@ -309,8 +321,10 @@ class RFIDScenario {
     _set({"signManagementAction": val?.value});
   }
 
+  @Deprecated("The SDK always uses `RFIDSDKProfilerType.DOC_9303_LDS_PKI_MAINTENANCE`.")
   RFIDSDKProfilerType? get profilerType => _profilerType;
   RFIDSDKProfilerType? _profilerType;
+  @Deprecated("The SDK always uses `RFIDSDKProfilerType.DOC_9303_LDS_PKI_MAINTENANCE`.")
   set profilerType(RFIDSDKProfilerType? val) {
     _profilerType = val;
     _set({"profilerType": val?.value});
@@ -498,6 +512,7 @@ class RFIDScenario {
     result.readUser = jsonObject["readUser"];
 
     result.readingBuffer = RFIDReadingBufferSize.getByValue(jsonObject["readingBuffer"]);
+    result.nfcPollingOptions = NFCPollingOption.fromIntList(jsonObject["nfcPollingOptions"]);
     result.onlineTAToSignDataType = jsonObject["onlineTAToSignDataType"];
     result.defaultReadingBufferSize = jsonObject["defaultReadingBufferSize"];
     result.signManagementAction = SignManagementAction.getByValue(jsonObject["signManagementAction"]);
@@ -570,6 +585,7 @@ class RFIDScenario {
         "independentSODStatus": independentSODStatus,
         "readUser": readUser,
         "readingBuffer": readingBuffer?.value,
+        "nfcPollingOptions": nfcPollingOptions?.map((e) => e.value).toList(),
         "onlineTAToSignDataType": onlineTAToSignDataType,
         "defaultReadingBufferSize": defaultReadingBufferSize,
         "signManagementAction": signManagementAction?.value,
@@ -698,6 +714,42 @@ enum RFIDSDKProfilerType {
     } catch (_) {
       return RFIDSDKProfilerType.UNKNOWN;
     }
+  }
+}
+
+enum NFCPollingOption {
+  /// Will be returned if [getByValue] if a non-existent was passed.
+  UNKNOWN(-1),
+
+  /// Supports both Type A and B modulation.
+  ISO14443(0x1),
+
+  ISO15693(0x2),
+
+  ISO18092(0x4),
+
+  /// Tags with Password Authenticated Connection Establishment (PACE) support.
+  PACE(0x8);
+
+  const NFCPollingOption(this.value);
+  final int value;
+
+  static NFCPollingOption? getByValue(int? i) {
+    if (i == null) return null;
+    try {
+      return NFCPollingOption.values.firstWhere((x) => x.value == i);
+    } catch (_) {
+      return NFCPollingOption.UNKNOWN;
+    }
+  }
+
+  static List<NFCPollingOption>? fromIntList(List<dynamic>? input) {
+    if (input == null) return null;
+    List<NFCPollingOption> list = [];
+    for (int item in input) {
+      list.addSafe(getByValue(item));
+    }
+    return list;
   }
 }
 

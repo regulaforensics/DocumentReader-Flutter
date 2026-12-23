@@ -536,7 +536,6 @@ class ProcessParams {
   /// Change the format string of displayed dates in the results.
   ///
   /// Mask examples: `dd/mm/yyyy`, `mm/dd/yyyy`, `dd-mm-yyyy`, `mm-dd-yyyy`, `dd/mm/yy`.
-  /// Set to `null` to revert default value.
   ///
   /// Default: depends on the device's locale.
   String? get dateFormat => _dateFormat;

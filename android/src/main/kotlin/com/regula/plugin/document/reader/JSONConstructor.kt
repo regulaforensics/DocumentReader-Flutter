@@ -246,6 +246,8 @@ fun scannerConfigFromJSON(input: JSONObject) = input.let {
     if (it.has("livePortrait")) builder.setLivePortrait(it.getString("livePortrait").toBitmap()!!)
     if (it.has("extPortrait")) builder.setExtPortrait(it.getString("extPortrait").toBitmap()!!)
     if (it.has("cameraId")) builder.setCameraId(it.getInt("cameraId"))
+    if (it.has("cameraRotationAngle")) builder.setCameraRotationAngle(it.getInt("cameraRotationAngle"))
+    if (it.has("usbCameraMirrorPreview")) builder.setUsbCameraMirrorPreview(it.getBoolean("usbCameraMirrorPreview"))
     builder.build()
 }
 
@@ -255,7 +257,9 @@ fun generateScannerConfig(input: ScannerConfig?) = input?.let {
         "onlineProcessingConfig" to generateOnlineProcessingConfig(it.onlineProcessingConfig),
         "livePortrait" to it.livePortrait.toBase64(),
         "extPortrait" to it.extPortrait.toBase64(),
-        "cameraId" to it.cameraId
+        "cameraId" to it.cameraId,
+        "cameraRotationAngle" to it.cameraRotationAngle,
+        "usbCameraMirrorPreview" to it.isUsbCameraMirrorPreview
     ).toJson()
 }
 
@@ -561,8 +565,7 @@ fun generateOcclusionCheckParams(input: OcclusionCheckParams?) = input?.let {
 }
 
 @SuppressLint("DiscouragedApi")
-fun typefaceFromJSON(it: JSONObject?): Pair<Typeface?, Int?> {
-    if (it == null) return Pair(null, null)
+fun typefaceFromJSON(it: JSONObject): Pair<Typeface?, Int?> {
     val name = it.getString("name")
     val font = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
